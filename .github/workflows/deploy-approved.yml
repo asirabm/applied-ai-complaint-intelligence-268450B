@@ -26,7 +26,6 @@ jobs:
         with:
           role-to-assume: arn:aws:iam::341119090970:role/AsirGitHubDeployRole
           aws-region: ap-south-1
-          allowed-account-ids: 341119090970
 
       - name: Verify AWS identity
         run: aws sts get-caller-identity
