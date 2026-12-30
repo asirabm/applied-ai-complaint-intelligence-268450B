@@ -1,0 +1,39 @@
+name: Deploy Approved Complaint Classifier
+
+on:
+  workflow_dispatch:
+    inputs:
+      model_package_arn:
+        description: Approved SageMaker model package ARN
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    name: Deploy approved model to SageMaker
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials using GitHub OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::341119090970:role/AsirGitHubDeployRole
+          aws-region: ap-south-1
+          allowed-account-ids: 341119090970
+
+      - name: Verify AWS identity
+        run: aws sts get-caller-identity
+
+      - name: Deploy approved model
+        env:
+          AWS_MODEL_EXECUTION_ROLE_ARN: arn:aws:iam::341119090970:role/AsirSageMakerExecutionRole
+          AWS_REGION: ap-south-1
+        run: |
+          bash scripts/deploy-approved-project.sh "${{ inputs.model_package_arn }}"
